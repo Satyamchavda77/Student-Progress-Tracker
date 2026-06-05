@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: StudentOS Lite API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: study-sessions
+    description: Study session tracking
+  - name: mock-tests
+    description: Mock test tracking
+  - name: weak-topics
+    description: Weak topic tracking
+  - name: dashboard
+    description: Dashboard analytics
+  - name: analytics
+    description: Charts and analytics data
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,304 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /study-sessions:
+    get:
+      operationId: listStudySessions
+      tags: [study-sessions]
+      summary: List study sessions
+      parameters:
+        - name: subject
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of study sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudySession"
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createStudySession
+      tags: [study-sessions]
+      summary: Create a study session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudySessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudySession"
+        "400":
+          description: Bad request
+        "401":
+          description: Unauthorized
+
+  /study-sessions/{id}:
+    patch:
+      operationId: updateStudySession
+      tags: [study-sessions]
+      summary: Update a study session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudySessionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudySession"
+        "404":
+          description: Not found
+        "401":
+          description: Unauthorized
+    delete:
+      operationId: deleteStudySession
+      tags: [study-sessions]
+      summary: Delete a study session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+        "401":
+          description: Unauthorized
+
+  /mock-tests:
+    get:
+      operationId: listMockTests
+      tags: [mock-tests]
+      summary: List mock tests
+      responses:
+        "200":
+          description: List of mock tests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MockTest"
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createMockTest
+      tags: [mock-tests]
+      summary: Create a mock test
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MockTestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockTest"
+        "400":
+          description: Bad request
+        "401":
+          description: Unauthorized
+
+  /mock-tests/{id}:
+    patch:
+      operationId: updateMockTest
+      tags: [mock-tests]
+      summary: Update a mock test
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MockTestUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockTest"
+        "404":
+          description: Not found
+        "401":
+          description: Unauthorized
+    delete:
+      operationId: deleteMockTest
+      tags: [mock-tests]
+      summary: Delete a mock test
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+        "401":
+          description: Unauthorized
+
+  /weak-topics:
+    get:
+      operationId: listWeakTopics
+      tags: [weak-topics]
+      summary: List weak topics
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, revised]
+      responses:
+        "200":
+          description: List of weak topics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeakTopic"
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createWeakTopic
+      tags: [weak-topics]
+      summary: Create a weak topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WeakTopicInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeakTopic"
+        "400":
+          description: Bad request
+        "401":
+          description: Unauthorized
+
+  /weak-topics/{id}:
+    patch:
+      operationId: updateWeakTopic
+      tags: [weak-topics]
+      summary: Update a weak topic (mark as revised)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WeakTopicUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeakTopic"
+        "404":
+          description: Not found
+        "401":
+          description: Unauthorized
+    delete:
+      operationId: deleteWeakTopic
+      tags: [weak-topics]
+      summary: Delete a weak topic
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+        "401":
+          description: Unauthorized
+
+  /dashboard-stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+        "401":
+          description: Unauthorized
+
+  /analytics:
+    get:
+      operationId: getAnalytics
+      tags: [analytics]
+      summary: Get analytics data for charts
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
+        "401":
+          description: Unauthorized
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +342,205 @@ components:
       required:
         - status
 
+    StudySession:
+      type: object
+      required: [id, userId, subject, topic, durationHours, date, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        subject:
+          type: string
+        topic:
+          type: string
+        durationHours:
+          type: number
+        date:
+          type: string
+        createdAt:
+          type: string
+
+    StudySessionInput:
+      type: object
+      required: [subject, topic, durationHours, date]
+      properties:
+        subject:
+          type: string
+        topic:
+          type: string
+        durationHours:
+          type: number
+        date:
+          type: string
+
+    StudySessionUpdate:
+      type: object
+      properties:
+        subject:
+          type: string
+        topic:
+          type: string
+        durationHours:
+          type: number
+        date:
+          type: string
+
+    MockTest:
+      type: object
+      required: [id, userId, testName, marksObtained, totalMarks, date, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        testName:
+          type: string
+        marksObtained:
+          type: number
+        totalMarks:
+          type: number
+        percentage:
+          type: number
+        date:
+          type: string
+        createdAt:
+          type: string
+
+    MockTestInput:
+      type: object
+      required: [testName, marksObtained, totalMarks, date]
+      properties:
+        testName:
+          type: string
+        marksObtained:
+          type: number
+        totalMarks:
+          type: number
+        date:
+          type: string
+
+    MockTestUpdate:
+      type: object
+      properties:
+        testName:
+          type: string
+        marksObtained:
+          type: number
+        totalMarks:
+          type: number
+        date:
+          type: string
+
+    WeakTopic:
+      type: object
+      required: [id, userId, subject, topic, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        subject:
+          type: string
+        topic:
+          type: string
+        status:
+          type: string
+          enum: [pending, revised]
+        createdAt:
+          type: string
+
+    WeakTopicInput:
+      type: object
+      required: [subject, topic]
+      properties:
+        subject:
+          type: string
+        topic:
+          type: string
+        status:
+          type: string
+          enum: [pending, revised]
+
+    WeakTopicUpdate:
+      type: object
+      properties:
+        subject:
+          type: string
+        topic:
+          type: string
+        status:
+          type: string
+          enum: [pending, revised]
+
+    DashboardStats:
+      type: object
+      required: [totalStudyHours, currentStreak, totalMockTests, weakTopicsCount]
+      properties:
+        totalStudyHours:
+          type: number
+        currentStreak:
+          type: integer
+        totalMockTests:
+          type: integer
+        weakTopicsCount:
+          type: integer
+
+    WeeklyStudyData:
+      type: object
+      required: [day, hours]
+      properties:
+        day:
+          type: string
+        hours:
+          type: number
+
+    MonthlyStudyData:
+      type: object
+      required: [week, hours]
+      properties:
+        week:
+          type: string
+        hours:
+          type: number
+
+    MockScoreTrend:
+      type: object
+      required: [date, percentage, testName]
+      properties:
+        date:
+          type: string
+        percentage:
+          type: number
+        testName:
+          type: string
+
+    SubjectDistribution:
+      type: object
+      required: [subject, hours]
+      properties:
+        subject:
+          type: string
+        hours:
+          type: number
+
+    Analytics:
+      type: object
+      required: [weeklyStudyHours, monthlyStudyHours, mockScoreTrend, subjectDistribution]
+      properties:
+        weeklyStudyHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeeklyStudyData"
+        monthlyStudyHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyStudyData"
+        mockScoreTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/MockScoreTrend"
+        subjectDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectDistribution"
