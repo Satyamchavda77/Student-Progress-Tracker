@@ -145,7 +145,8 @@ export const DeleteMockTestParams = zod.object({
  * @summary List weak topics
  */
 export const ListWeakTopicsQueryParams = zod.object({
-  "status": zod.enum(['pending', 'revised']).optional()
+  "status": zod.enum(['pending', 'revised']).optional(),
+  "dueToday": zod.enum(['true', 'false']).optional()
 })
 
 export const ListWeakTopicsResponseItem = zod.object({
@@ -154,6 +155,9 @@ export const ListWeakTopicsResponseItem = zod.object({
   "subject": zod.string(),
   "topic": zod.string(),
   "status": zod.enum(['pending', 'revised']),
+  "reviewCount": zod.number(),
+  "nextReviewDate": zod.string().nullish(),
+  "dueForReview": zod.boolean().optional(),
   "createdAt": zod.string()
 })
 export const ListWeakTopicsResponse = zod.array(ListWeakTopicsResponseItem)
@@ -179,7 +183,8 @@ export const UpdateWeakTopicParams = zod.object({
 export const UpdateWeakTopicBody = zod.object({
   "subject": zod.string().optional(),
   "topic": zod.string().optional(),
-  "status": zod.enum(['pending', 'revised']).optional()
+  "status": zod.enum(['pending', 'revised']).optional(),
+  "markRevised": zod.boolean().optional()
 })
 
 export const UpdateWeakTopicResponse = zod.object({
@@ -188,6 +193,9 @@ export const UpdateWeakTopicResponse = zod.object({
   "subject": zod.string(),
   "topic": zod.string(),
   "status": zod.enum(['pending', 'revised']),
+  "reviewCount": zod.number(),
+  "nextReviewDate": zod.string().nullish(),
+  "dueForReview": zod.boolean().optional(),
   "createdAt": zod.string()
 })
 
@@ -206,8 +214,24 @@ export const DeleteWeakTopicParams = zod.object({
 export const GetDashboardStatsResponse = zod.object({
   "totalStudyHours": zod.number(),
   "currentStreak": zod.number(),
+  "longestStreak": zod.number(),
   "totalMockTests": zod.number(),
-  "weakTopicsCount": zod.number()
+  "weakTopicsCount": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "xpForNextLevel": zod.number().optional(),
+  "xpInCurrentLevel": zod.number().optional(),
+  "todayHours": zod.number(),
+  "targetHoursPerDay": zod.number(),
+  "todaySessions": zod.number(),
+  "dueForReviewCount": zod.number(),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "emoji": zod.string(),
+  "earned": zod.boolean(),
+  "description": zod.string().optional()
+}))
 })
 
 
@@ -231,6 +255,60 @@ export const GetAnalyticsResponse = zod.object({
   "subjectDistribution": zod.array(zod.object({
   "subject": zod.string(),
   "hours": zod.number()
+})),
+  "subjectPerformance": zod.array(zod.object({
+  "subject": zod.string(),
+  "totalHours": zod.number(),
+  "sessionCount": zod.number(),
+  "avgSessionHours": zod.number(),
+  "avgMockScore": zod.number().nullish()
+}))
+})
+
+
+/**
+ * @summary Get user's daily study goal
+ */
+export const GetStudyGoalResponse = zod.object({
+  "targetHoursPerDay": zod.number()
+})
+
+
+/**
+ * @summary Create or update daily study goal
+ */
+export const UpsertStudyGoalBody = zod.object({
+  "targetHoursPerDay": zod.number()
+})
+
+export const UpsertStudyGoalResponse = zod.object({
+  "targetHoursPerDay": zod.number()
+})
+
+
+/**
+ * @summary Get user XP, level, badges, and longest streak
+ */
+export const GetUserProgressResponse = zod.object({
+  "xp": zod.number(),
+  "level": zod.number(),
+  "xpForNextLevel": zod.number().optional(),
+  "xpInCurrentLevel": zod.number().optional(),
+  "longestStreak": zod.number(),
+  "currentStreak": zod.number(),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "emoji": zod.string(),
+  "earned": zod.boolean(),
+  "description": zod.string().optional()
+})),
+  "subjectStats": zod.array(zod.object({
+  "subject": zod.string(),
+  "totalHours": zod.number(),
+  "sessionCount": zod.number(),
+  "avgSessionHours": zod.number(),
+  "avgMockScore": zod.number().nullish()
 }))
 })
 

@@ -5,8 +5,10 @@
  * StudentOS Lite API
  * OpenAPI spec version: 0.1.0
  */
+import type { ListWeakTopicsDueToday } from './listWeakTopicsDueToday';
 import type { ListWeakTopicsStatus } from './listWeakTopicsStatus';
 
 export type ListWeakTopicsParams = {
 status?: ListWeakTopicsStatus;
+dueToday?: ListWeakTopicsDueToday;
 };

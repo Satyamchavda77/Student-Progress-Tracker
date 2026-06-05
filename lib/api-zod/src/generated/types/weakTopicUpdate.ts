@@ -11,4 +11,5 @@ export interface WeakTopicUpdate {
   subject?: string;
   topic?: string;
   status?: WeakTopicUpdateStatus;
+  markRevised?: boolean;
 }

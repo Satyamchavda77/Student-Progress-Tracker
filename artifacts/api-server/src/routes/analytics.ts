@@ -9,16 +9,8 @@ router.get("/analytics", requireAuth, async (req, res): Promise<void> => {
   const userId = (req as any).userId as string;
 
   const [sessions, tests] = await Promise.all([
-    db
-      .select()
-      .from(studySessionsTable)
-      .where(eq(studySessionsTable.userId, userId))
-      .orderBy(desc(studySessionsTable.date)),
-    db
-      .select()
-      .from(mockTestsTable)
-      .where(eq(mockTestsTable.userId, userId))
-      .orderBy(mockTestsTable.date),
+    db.select().from(studySessionsTable).where(eq(studySessionsTable.userId, userId)).orderBy(desc(studySessionsTable.date)),
+    db.select().from(mockTestsTable).where(eq(mockTestsTable.userId, userId)).orderBy(mockTestsTable.date),
   ]);
 
   // Weekly study hours (last 7 days)
@@ -31,9 +23,7 @@ router.get("/analytics", requireAuth, async (req, res): Promise<void> => {
     weeklyMap[key] = 0;
   }
   for (const s of sessions) {
-    if (weeklyMap[s.date] !== undefined) {
-      weeklyMap[s.date] += s.durationHours;
-    }
+    if (weeklyMap[s.date] !== undefined) weeklyMap[s.date] += s.durationHours;
   }
   const weeklyStudyHours = Object.entries(weeklyMap).map(([date, hours]) => ({
     day: days[new Date(date + "T00:00:00").getDay()],
@@ -41,20 +31,14 @@ router.get("/analytics", requireAuth, async (req, res): Promise<void> => {
   }));
 
   // Monthly study hours (last 4 weeks)
-  const monthlyMap: Record<string, number> = {
-    "Week 1": 0,
-    "Week 2": 0,
-    "Week 3": 0,
-    "Week 4": 0,
-  };
+  const monthlyMap: Record<string, number> = { "Week 1": 0, "Week 2": 0, "Week 3": 0, "Week 4": 0 };
   const now = new Date();
   for (const s of sessions) {
-    const sessionDate = new Date(s.date + "T00:00:00");
-    const diffDays = Math.floor((now.getTime() - sessionDate.getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays <= 7) monthlyMap["Week 4"] += s.durationHours;
-    else if (diffDays <= 14) monthlyMap["Week 3"] += s.durationHours;
-    else if (diffDays <= 21) monthlyMap["Week 2"] += s.durationHours;
-    else if (diffDays <= 28) monthlyMap["Week 1"] += s.durationHours;
+    const diff = Math.floor((now.getTime() - new Date(s.date + "T00:00:00").getTime()) / 86400000);
+    if (diff <= 7) monthlyMap["Week 4"] += s.durationHours;
+    else if (diff <= 14) monthlyMap["Week 3"] += s.durationHours;
+    else if (diff <= 21) monthlyMap["Week 2"] += s.durationHours;
+    else if (diff <= 28) monthlyMap["Week 1"] += s.durationHours;
   }
   const monthlyStudyHours = Object.entries(monthlyMap).map(([week, hours]) => ({
     week,
@@ -78,12 +62,23 @@ router.get("/analytics", requireAuth, async (req, res): Promise<void> => {
     hours: parseFloat(hours.toFixed(1)),
   }));
 
-  res.json({
-    weeklyStudyHours,
-    monthlyStudyHours,
-    mockScoreTrend,
-    subjectDistribution,
-  });
+  // Subject performance (detailed)
+  const subjectStatsMap: Record<string, { totalHours: number; sessionCount: number }> = {};
+  for (const s of sessions) {
+    if (!subjectStatsMap[s.subject]) subjectStatsMap[s.subject] = { totalHours: 0, sessionCount: 0 };
+    subjectStatsMap[s.subject].totalHours += s.durationHours;
+    subjectStatsMap[s.subject].sessionCount++;
+  }
+  // Compute avg mock score per subject (by test name prefix matching isn't reliable, skip for now)
+  const subjectPerformance = Object.entries(subjectStatsMap).map(([subject, data]) => ({
+    subject,
+    totalHours: parseFloat(data.totalHours.toFixed(1)),
+    sessionCount: data.sessionCount,
+    avgSessionHours: parseFloat((data.totalHours / data.sessionCount).toFixed(1)),
+    avgMockScore: null as number | null,
+  }));
+
+  res.json({ weeklyStudyHours, monthlyStudyHours, mockScoreTrend, subjectDistribution, subjectPerformance });
 });
 
 export default router;

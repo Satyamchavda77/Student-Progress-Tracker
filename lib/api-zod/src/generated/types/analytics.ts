@@ -8,6 +8,7 @@
 import type { MockScoreTrend } from './mockScoreTrend';
 import type { MonthlyStudyData } from './monthlyStudyData';
 import type { SubjectDistribution } from './subjectDistribution';
+import type { SubjectStat } from './subjectStat';
 import type { WeeklyStudyData } from './weeklyStudyData';
 
 export interface Analytics {
@@ -15,4 +16,5 @@ export interface Analytics {
   monthlyStudyHours: MonthlyStudyData[];
   mockScoreTrend: MockScoreTrend[];
   subjectDistribution: SubjectDistribution[];
+  subjectPerformance: SubjectStat[];
 }

@@ -28,9 +28,12 @@ import type {
   MockTest,
   MockTestInput,
   MockTestUpdate,
+  StudyGoal,
+  StudyGoalInput,
   StudySession,
   StudySessionInput,
   StudySessionUpdate,
+  UserProgress,
   WeakTopic,
   WeakTopicInput,
   WeakTopicUpdate
@@ -1151,6 +1154,231 @@ export function useGetAnalytics<TData = Awaited<ReturnType<typeof getAnalytics>>
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAnalyticsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetStudyGoalUrl = () => {
+
+
+
+
+  return `/api/study-goal`
+}
+
+/**
+ * @summary Get user's daily study goal
+ */
+export const getStudyGoal = async ( options?: RequestInit): Promise<StudyGoal> => {
+
+  return customFetch<StudyGoal>(getGetStudyGoalUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStudyGoalQueryKey = () => {
+    return [
+    `/api/study-goal`
+    ] as const;
+    }
+
+
+export const getGetStudyGoalQueryOptions = <TData = Awaited<ReturnType<typeof getStudyGoal>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudyGoal>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStudyGoalQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStudyGoal>>> = ({ signal }) => getStudyGoal({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStudyGoal>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStudyGoalQueryResult = NonNullable<Awaited<ReturnType<typeof getStudyGoal>>>
+export type GetStudyGoalQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get user's daily study goal
+ */
+
+export function useGetStudyGoal<TData = Awaited<ReturnType<typeof getStudyGoal>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudyGoal>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStudyGoalQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpsertStudyGoalUrl = () => {
+
+
+
+
+  return `/api/study-goal`
+}
+
+/**
+ * @summary Create or update daily study goal
+ */
+export const upsertStudyGoal = async (studyGoalInput: StudyGoalInput, options?: RequestInit): Promise<StudyGoal> => {
+
+  return customFetch<StudyGoal>(getUpsertStudyGoalUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      studyGoalInput,)
+  }
+);}
+
+
+
+
+export const getUpsertStudyGoalMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertStudyGoal>>, TError,{data: BodyType<StudyGoalInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertStudyGoal>>, TError,{data: BodyType<StudyGoalInput>}, TContext> => {
+
+const mutationKey = ['upsertStudyGoal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertStudyGoal>>, {data: BodyType<StudyGoalInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  upsertStudyGoal(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertStudyGoalMutationResult = NonNullable<Awaited<ReturnType<typeof upsertStudyGoal>>>
+    export type UpsertStudyGoalMutationBody = BodyType<StudyGoalInput>
+    export type UpsertStudyGoalMutationError = ErrorType<void>
+
+    /**
+ * @summary Create or update daily study goal
+ */
+export const useUpsertStudyGoal = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertStudyGoal>>, TError,{data: BodyType<StudyGoalInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertStudyGoal>>,
+        TError,
+        {data: BodyType<StudyGoalInput>},
+        TContext
+      > => {
+      return useMutation(getUpsertStudyGoalMutationOptions(options));
+    }
+
+export const getGetUserProgressUrl = () => {
+
+
+
+
+  return `/api/user-progress`
+}
+
+/**
+ * @summary Get user XP, level, badges, and longest streak
+ */
+export const getUserProgress = async ( options?: RequestInit): Promise<UserProgress> => {
+
+  return customFetch<UserProgress>(getGetUserProgressUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetUserProgressQueryKey = () => {
+    return [
+    `/api/user-progress`
+    ] as const;
+    }
+
+
+export const getGetUserProgressQueryOptions = <TData = Awaited<ReturnType<typeof getUserProgress>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUserProgressQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserProgress>>> = ({ signal }) => getUserProgress({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserProgress>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetUserProgressQueryResult = NonNullable<Awaited<ReturnType<typeof getUserProgress>>>
+export type GetUserProgressQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get user XP, level, badges, and longest streak
+ */
+
+export function useGetUserProgress<TData = Awaited<ReturnType<typeof getUserProgress>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetUserProgressQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

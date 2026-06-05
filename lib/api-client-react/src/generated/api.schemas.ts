@@ -72,6 +72,9 @@ export interface WeakTopic {
   subject: string;
   topic: string;
   status: WeakTopicStatus;
+  reviewCount: number;
+  nextReviewDate?: string | null;
+  dueForReview?: boolean;
   createdAt: string;
 }
 
@@ -101,13 +104,59 @@ export interface WeakTopicUpdate {
   subject?: string;
   topic?: string;
   status?: WeakTopicUpdateStatus;
+  markRevised?: boolean;
+}
+
+export interface Badge {
+  id: string;
+  label: string;
+  emoji: string;
+  earned: boolean;
+  description?: string;
 }
 
 export interface DashboardStats {
   totalStudyHours: number;
   currentStreak: number;
+  longestStreak: number;
   totalMockTests: number;
   weakTopicsCount: number;
+  xp: number;
+  level: number;
+  xpForNextLevel?: number;
+  xpInCurrentLevel?: number;
+  todayHours: number;
+  targetHoursPerDay: number;
+  todaySessions: number;
+  dueForReviewCount: number;
+  badges: Badge[];
+}
+
+export interface StudyGoal {
+  targetHoursPerDay: number;
+}
+
+export interface StudyGoalInput {
+  targetHoursPerDay: number;
+}
+
+export interface SubjectStat {
+  subject: string;
+  totalHours: number;
+  sessionCount: number;
+  avgSessionHours: number;
+  avgMockScore?: number | null;
+}
+
+export interface UserProgress {
+  xp: number;
+  level: number;
+  xpForNextLevel?: number;
+  xpInCurrentLevel?: number;
+  longestStreak: number;
+  currentStreak: number;
+  badges: Badge[];
+  subjectStats: SubjectStat[];
 }
 
 export interface WeeklyStudyData {
@@ -136,6 +185,7 @@ export interface Analytics {
   monthlyStudyHours: MonthlyStudyData[];
   mockScoreTrend: MockScoreTrend[];
   subjectDistribution: SubjectDistribution[];
+  subjectPerformance: SubjectStat[];
 }
 
 export type ListStudySessionsParams = {
@@ -145,6 +195,7 @@ search?: string;
 
 export type ListWeakTopicsParams = {
 status?: ListWeakTopicsStatus;
+dueToday?: ListWeakTopicsDueToday;
 };
 
 export type ListWeakTopicsStatus = typeof ListWeakTopicsStatus[keyof typeof ListWeakTopicsStatus];
@@ -153,5 +204,13 @@ export type ListWeakTopicsStatus = typeof ListWeakTopicsStatus[keyof typeof List
 export const ListWeakTopicsStatus = {
   pending: 'pending',
   revised: 'revised',
+} as const;
+
+export type ListWeakTopicsDueToday = typeof ListWeakTopicsDueToday[keyof typeof ListWeakTopicsDueToday];
+
+
+export const ListWeakTopicsDueToday = {
+  true: 'true',
+  false: 'false',
 } as const;
 

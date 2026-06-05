@@ -13,5 +13,8 @@ export interface WeakTopic {
   subject: string;
   topic: string;
   status: WeakTopicStatus;
+  reviewCount: number;
+  nextReviewDate?: string | null;
+  dueForReview?: boolean;
   createdAt: string;
 }

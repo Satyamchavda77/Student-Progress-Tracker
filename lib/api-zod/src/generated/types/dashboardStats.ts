@@ -5,10 +5,21 @@
  * StudentOS Lite API
  * OpenAPI spec version: 0.1.0
  */
+import type { Badge } from './badge';
 
 export interface DashboardStats {
   totalStudyHours: number;
   currentStreak: number;
+  longestStreak: number;
   totalMockTests: number;
   weakTopicsCount: number;
+  xp: number;
+  level: number;
+  xpForNextLevel?: number;
+  xpInCurrentLevel?: number;
+  todayHours: number;
+  targetHoursPerDay: number;
+  todaySessions: number;
+  dueForReviewCount: number;
+  badges: Badge[];
 }

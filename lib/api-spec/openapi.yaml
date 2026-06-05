@@ -20,6 +20,10 @@ tags:
     description: Dashboard analytics
   - name: analytics
     description: Charts and analytics data
+  - name: study-goal
+    description: Daily study goal
+  - name: user-progress
+    description: XP, levels, achievements
 
 paths:
   /healthz:
@@ -223,6 +227,11 @@ paths:
           schema:
             type: string
             enum: [pending, revised]
+        - name: dueToday
+          in: query
+          schema:
+            type: string
+            enum: ["true", "false"]
       responses:
         "200":
           description: List of weak topics
@@ -332,6 +341,57 @@ paths:
         "401":
           description: Unauthorized
 
+  /study-goal:
+    get:
+      operationId: getStudyGoal
+      tags: [study-goal]
+      summary: Get user's daily study goal
+      responses:
+        "200":
+          description: Study goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyGoal"
+        "401":
+          description: Unauthorized
+    put:
+      operationId: upsertStudyGoal
+      tags: [study-goal]
+      summary: Create or update daily study goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudyGoalInput"
+      responses:
+        "200":
+          description: Updated goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyGoal"
+        "400":
+          description: Bad request
+        "401":
+          description: Unauthorized
+
+  /user-progress:
+    get:
+      operationId: getUserProgress
+      tags: [user-progress]
+      summary: Get user XP, level, badges, and longest streak
+      responses:
+        "200":
+          description: User progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+        "401":
+          description: Unauthorized
+
 components:
   schemas:
     HealthStatus:
@@ -434,7 +494,7 @@ components:
 
     WeakTopic:
       type: object
-      required: [id, userId, subject, topic, status, createdAt]
+      required: [id, userId, subject, topic, status, reviewCount, createdAt]
       properties:
         id:
           type: integer
@@ -447,6 +507,13 @@ components:
         status:
           type: string
           enum: [pending, revised]
+        reviewCount:
+          type: integer
+        nextReviewDate:
+          type: string
+          nullable: true
+        dueForReview:
+          type: boolean
         createdAt:
           type: string
 
@@ -472,19 +539,113 @@ components:
         status:
           type: string
           enum: [pending, revised]
+        markRevised:
+          type: boolean
 
     DashboardStats:
       type: object
-      required: [totalStudyHours, currentStreak, totalMockTests, weakTopicsCount]
+      required: [totalStudyHours, currentStreak, longestStreak, totalMockTests, weakTopicsCount, xp, level, todayHours, targetHoursPerDay, todaySessions, dueForReviewCount, badges]
       properties:
         totalStudyHours:
           type: number
         currentStreak:
           type: integer
+        longestStreak:
+          type: integer
         totalMockTests:
           type: integer
         weakTopicsCount:
           type: integer
+        xp:
+          type: integer
+        level:
+          type: integer
+        xpForNextLevel:
+          type: integer
+        xpInCurrentLevel:
+          type: integer
+        todayHours:
+          type: number
+        targetHoursPerDay:
+          type: number
+        todaySessions:
+          type: integer
+        dueForReviewCount:
+          type: integer
+        badges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Badge"
+
+    Badge:
+      type: object
+      required: [id, label, emoji, earned]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        emoji:
+          type: string
+        earned:
+          type: boolean
+        description:
+          type: string
+
+    StudyGoal:
+      type: object
+      required: [targetHoursPerDay]
+      properties:
+        targetHoursPerDay:
+          type: number
+
+    StudyGoalInput:
+      type: object
+      required: [targetHoursPerDay]
+      properties:
+        targetHoursPerDay:
+          type: number
+
+    UserProgress:
+      type: object
+      required: [xp, level, longestStreak, currentStreak, badges, subjectStats]
+      properties:
+        xp:
+          type: integer
+        level:
+          type: integer
+        xpForNextLevel:
+          type: integer
+        xpInCurrentLevel:
+          type: integer
+        longestStreak:
+          type: integer
+        currentStreak:
+          type: integer
+        badges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Badge"
+        subjectStats:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectStat"
+
+    SubjectStat:
+      type: object
+      required: [subject, totalHours, sessionCount, avgSessionHours]
+      properties:
+        subject:
+          type: string
+        totalHours:
+          type: number
+        sessionCount:
+          type: integer
+        avgSessionHours:
+          type: number
+        avgMockScore:
+          type: number
+          nullable: true
 
     WeeklyStudyData:
       type: object
@@ -526,7 +687,7 @@ components:
 
     Analytics:
       type: object
-      required: [weeklyStudyHours, monthlyStudyHours, mockScoreTrend, subjectDistribution]
+      required: [weeklyStudyHours, monthlyStudyHours, mockScoreTrend, subjectDistribution, subjectPerformance]
       properties:
         weeklyStudyHours:
           type: array
@@ -544,3 +705,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SubjectDistribution"
+        subjectPerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectStat"

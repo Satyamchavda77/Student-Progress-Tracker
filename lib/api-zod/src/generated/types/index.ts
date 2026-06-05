@@ -7,9 +7,11 @@
  */
 
 export * from './analytics';
+export * from './badge';
 export * from './dashboardStats';
 export * from './healthStatus';
 export * from './listStudySessionsParams';
+export * from './listWeakTopicsDueToday';
 export * from './listWeakTopicsParams';
 export * from './listWeakTopicsStatus';
 export * from './mockScoreTrend';
@@ -17,10 +19,14 @@ export * from './mockTest';
 export * from './mockTestInput';
 export * from './mockTestUpdate';
 export * from './monthlyStudyData';
+export * from './studyGoal';
+export * from './studyGoalInput';
 export * from './studySession';
 export * from './studySessionInput';
 export * from './studySessionUpdate';
 export * from './subjectDistribution';
+export * from './subjectStat';
+export * from './userProgress';
 export * from './weakTopic';
 export * from './weakTopicInput';
 export * from './weakTopicInputStatus';
