@@ -1,0 +1,71 @@
+Redesign the landing page of the Student Progress Tracker web app to make it modern, attractive, and startup-like while keeping all existing functionality intact.
+
+DESIGN GOALS:
+- Clean, professional SaaS-style landing page
+- Modern UI with premium feel
+- Fully responsive for mobile and desktop
+- Smooth animations and hover effects
+- Better visual hierarchy and user engagement
+
+COLOR THEME:
+- Primary: Indigo (#6366F1)
+- Secondary: Purple (#8B5CF6)
+- Background: Soft gradient from light blue to purple
+- Text: Dark gray (#111827)
+- Cards: White with subtle shadows
+
+HERO SECTION:
+- Large bold headline:
+  "Track Your Progress. Achieve Your Goals."
+- Supporting text:
+  "Monitor your performance, stay consistent, and reach your goals with powerful progress tracking."
+- Primary CTA button:
+  "Get Started"
+- Secondary CTA button:
+  "Learn More"
+- Add a modern dashboard illustration/mockup on the right side.
+- Add subtle floating animation to visual elements.
+
+FEATURES SECTION:
+Create 3 feature cards with icons:
+1. Progress Analytics
+   - Visual insights into performance and growth
+2. Goal Tracking
+   - Set goals and monitor completion rates
+3. Daily Consistency
+   - Build productive habits and maintain streaks
+
+Each card should have:
+- Rounded corners
+- Soft shadow
+- Hover animation
+- Clean modern icon
+
+STATISTICS SECTION:
+Display attractive stats cards:
+- Tasks Completed
+- Goals Achieved
+- Study Hours Logged
+- Consistency Streak
+
+Use animated counters when the page loads.
+
+VISUAL IMPROVEMENTS:
+- Increase spacing and padding throughout the page
+- Use modern typography
+- Add subtle gradients
+- Add smooth scroll behavior
+- Add fade-in animations on section reveal
+- Improve button styling and hover states
+- Make the UI feel premium and polished
+
+FOOTER:
+- Clean minimal footer
+- App name and short description
+- Copyright text
+
+IMPORTANT:
+- Do not remove any existing functionality.
+- Only improve design, styling, layout, responsiveness, and user experience.
+- Keep performance optimized and loading fast.
+- Maintain accessibility and readability.
