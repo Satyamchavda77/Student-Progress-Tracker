@@ -46,16 +46,16 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "hsl(217 91% 60%)",
-    colorForeground: "hsl(222 47% 11%)",
-    colorMutedForeground: "hsl(215 16% 47%)",
-    colorDanger: "hsl(0 84% 60%)",
-    colorBackground: "hsl(0 0% 100%)",
-    colorInput: "hsl(214 32% 91%)",
-    colorInputForeground: "hsl(222 47% 11%)",
-    colorNeutral: "hsl(214 32% 91%)",
+    colorPrimary: "hsl(263 82% 57%)",
+    colorForeground: "hsl(210 30% 93%)",
+    colorMutedForeground: "hsl(215 15% 55%)",
+    colorDanger: "hsl(0 63% 50%)",
+    colorBackground: "hsl(240 12% 7%)",
+    colorInput: "hsl(240 15% 16%)",
+    colorInputForeground: "hsl(210 30% 93%)",
+    colorNeutral: "hsl(240 15% 18%)",
     fontFamily: "'Inter', sans-serif",
-    borderRadius: "0.5rem",
+    borderRadius: "0.625rem",
   },
   elements: {
     rootBox: "w-full flex justify-center",
@@ -202,7 +202,7 @@ function ClerkProviderWithRoutes() {
 
 function App() {
   return (
-    <ThemeProvider defaultTheme="light" storageKey="student-os-theme">
+    <ThemeProvider defaultTheme="dark" storageKey="student-os-theme">
       <TooltipProvider>
         <WouterRouter base={basePath}>
           <ClerkProviderWithRoutes />

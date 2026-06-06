@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useGetDashboardStats, useUpsertStudyGoal, getGetDashboardStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Flame, Trophy, Target, Zap, Star, Bell, Settings } from "lucide-react";
+import { BookOpen, Flame, Trophy, Target, Zap, Bell, Crosshair, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,13 +11,32 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 
-function LevelBadge({ level }: { level: number }) {
-  const colors = ["bg-gray-400","bg-green-500","bg-blue-500","bg-purple-500","bg-yellow-500","bg-orange-500","bg-red-600","bg-pink-500","bg-indigo-500","bg-cyan-500","bg-emerald-600"];
-  const c = colors[Math.min(level - 1, colors.length - 1)];
+function GlowBar({ pct, color, glow }: { pct: number; color: string; glow: string }) {
   return (
-    <span className={`inline-flex items-center justify-center w-9 h-9 rounded-full text-white text-sm font-bold shadow ${c}`}>
-      {level}
-    </span>
+    <div className="h-1.5 w-full rounded-full overflow-hidden" style={{ backgroundColor: "rgba(255,255,255,0.08)" }}>
+      <div
+        className="h-full rounded-full transition-all duration-700"
+        style={{ width: `${pct}%`, backgroundColor: color, boxShadow: `0 0 10px ${glow}` }}
+      />
+    </div>
+  );
+}
+
+function StatCard({ label, value, icon: Icon, iconColor, isLoading }: {
+  label: string; value: string | null; icon: React.ElementType; iconColor: string; isLoading: boolean;
+}) {
+  return (
+    <div
+      className="p-4 rounded-xl flex flex-col gap-3"
+      style={{ backgroundColor: "hsl(var(--card))", border: "1px solid rgba(255,255,255,0.07)" }}
+    >
+      <Icon className="w-4 h-4 flex-shrink-0" style={{ color: iconColor }} />
+      {isLoading || value === null
+        ? <Skeleton className="h-7 w-14" />
+        : <div className="text-2xl font-mono font-bold tracking-tight">{value}</div>
+      }
+      <p className="text-xs text-muted-foreground">{label}</p>
+    </div>
   );
 }
 
@@ -50,80 +68,102 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
+
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground text-sm">Your prep command center</p>
+          <p className="text-muted-foreground text-sm mt-0.5">Your prep command center</p>
         </div>
-        <Button variant="outline" size="sm" className="gap-2" onClick={() => { setGoalInput(String(stats?.targetHoursPerDay ?? 6)); setGoalOpen(true); }}>
-          <Settings className="w-4 h-4" />
+        <button
+          onClick={() => { setGoalInput(String(stats?.targetHoursPerDay ?? 6)); setGoalOpen(true); }}
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all"
+          style={{
+            backgroundColor: "rgba(124,58,237,0.12)",
+            border: "1px solid rgba(124,58,237,0.35)",
+            color: "#C4B5FD",
+          }}
+        >
+          <Crosshair className="w-4 h-4" />
           <span className="hidden sm:inline">Set Goal</span>
-        </Button>
+        </button>
       </div>
 
       {/* Review alert */}
       {!isLoading && (stats?.dueForReviewCount ?? 0) > 0 && (
         <Link href="/weak-topics">
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800 cursor-pointer hover:bg-orange-100 dark:hover:bg-orange-950/50 transition-colors">
-            <Bell className="w-5 h-5 text-orange-500 flex-shrink-0" />
+          <div
+            className="flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors"
+            style={{
+              backgroundColor: "rgba(251,146,60,0.08)",
+              border: "1px solid rgba(251,146,60,0.25)",
+            }}
+          >
+            <Bell className="w-5 h-5 flex-shrink-0" style={{ color: "#FB923C" }} />
             <div className="flex-1">
-              <p className="text-sm font-medium text-orange-800 dark:text-orange-200">
+              <p className="text-sm font-medium" style={{ color: "#FED7AA" }}>
                 {stats!.dueForReviewCount} topic{stats!.dueForReviewCount > 1 ? "s" : ""} due for review today
               </p>
-              <p className="text-xs text-orange-600 dark:text-orange-400">Tap to review now →</p>
+              <p className="text-xs mt-0.5" style={{ color: "rgba(251,146,60,0.7)" }}>Tap to review now →</p>
             </div>
           </div>
         </Link>
       )}
 
-      {/* Daily Goal + XP row */}
+      {/* Daily Goal + XP */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
-                  <Target className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                </div>
-                <span className="font-semibold text-sm">Today's Goal</span>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Clock className="w-4 h-4 text-cyan-400" />
+                <span className="font-semibold text-sm tracking-wider uppercase text-xs">Daily Goal</span>
               </div>
-              {isLoading ? <Skeleton className="h-5 w-20" /> : (
-                <span className="text-sm text-muted-foreground font-medium tabular-nums">
-                  {stats?.todayHours ?? 0}h / {stats?.targetHoursPerDay ?? 6}h
-                </span>
-              )}
+              {isLoading
+                ? <Skeleton className="h-4 w-20" />
+                : <span className="text-xs text-muted-foreground font-medium tabular-nums">
+                    {stats?.todayHours ?? 0}h / {stats?.targetHoursPerDay ?? 6}h
+                  </span>
+              }
             </div>
-            {isLoading ? <Skeleton className="h-3 w-full rounded-full" /> : <Progress value={todayPct} className="h-3" />}
-            <div className="flex justify-between mt-2">
+            {isLoading
+              ? <Skeleton className="h-1.5 w-full rounded-full" />
+              : <GlowBar pct={todayPct} color="#06B6D4" glow="rgba(6,182,212,0.6)" />
+            }
+            <div className="flex justify-between mt-3">
               <span className="text-xs text-muted-foreground">{stats?.todaySessions ?? 0} sessions today</span>
-              <span className={`text-xs font-semibold ${todayPct >= 100 ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>
-                {todayPct >= 100 ? "🎉 Goal reached!" : `${todayPct}%`}
+              <span className="text-xs font-medium" style={{ color: todayPct >= 100 ? "#34D399" : "hsl(var(--muted-foreground))" }}>
+                {todayPct >= 100 ? "🎉 Complete!" : `${todayPct}%`}
               </span>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center">
-                  <Zap className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                </div>
-                <span className="font-semibold text-sm">Level & XP</span>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Zap className="w-4 h-4 text-violet-400" />
+                <span className="font-semibold text-xs tracking-wider uppercase">Experience</span>
               </div>
-              {isLoading ? <Skeleton className="h-9 w-9 rounded-full" /> : <LevelBadge level={stats?.level ?? 1} />}
+              {isLoading
+                ? <Skeleton className="h-5 w-12 rounded" />
+                : <span
+                    className="text-xs font-bold px-2 py-0.5 rounded"
+                    style={{ backgroundColor: "rgba(124,58,237,0.2)", color: "#C4B5FD" }}
+                  >
+                    Lv {stats?.level ?? 1}
+                  </span>
+              }
             </div>
-            {isLoading ? <Skeleton className="h-3 w-full rounded-full" /> : (
-              <div className="h-3 w-full rounded-full bg-muted overflow-hidden">
-                <div className="h-full rounded-full bg-purple-500 transition-all" style={{ width: `${xpPct}%` }} />
-              </div>
-            )}
-            <div className="flex justify-between mt-2">
+            {isLoading
+              ? <Skeleton className="h-1.5 w-full rounded-full" />
+              : <GlowBar pct={xpPct} color="#7C3AED" glow="rgba(124,58,237,0.7)" />
+            }
+            <div className="flex justify-between mt-3">
               <span className="text-xs text-muted-foreground">{stats?.xp ?? 0} XP total</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {stats?.xpInCurrentLevel ?? 0}/{levelRange} → Lv {(stats?.level ?? 1) + 1}
               </span>
             </div>
@@ -131,45 +171,44 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* 4 stat cards */}
+      {/* 4 Stat Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: "Study Hours", value: isLoading ? null : `${stats?.totalStudyHours ?? 0}h`, icon: BookOpen, color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-900/20" },
-          { label: "Current Streak", value: isLoading ? null : `${stats?.currentStreak ?? 0}d`, icon: Flame, color: "text-orange-500", bg: "bg-orange-50 dark:bg-orange-900/20" },
-          { label: "Mock Tests", value: isLoading ? null : String(stats?.totalMockTests ?? 0), icon: Trophy, color: "text-green-600", bg: "bg-green-50 dark:bg-green-900/20" },
-          { label: "Weak Topics", value: isLoading ? null : String(stats?.weakTopicsCount ?? 0), icon: Target, color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" },
-        ].map((s) => (
-          <Card key={s.label}>
-            <CardContent className="p-3 sm:p-4">
-              <div className={`w-8 h-8 rounded-lg ${s.bg} flex items-center justify-center mb-2`}>
-                <s.icon className={`w-4 h-4 ${s.color}`} />
-              </div>
-              {s.value === null ? <Skeleton className="h-7 w-14 mb-1" /> : (
-                <div className="text-xl sm:text-2xl font-bold">{s.value}</div>
-              )}
-              <p className="text-xs text-muted-foreground">{s.label}</p>
-            </CardContent>
-          </Card>
-        ))}
+        <StatCard label="Study Hours" value={isLoading ? null : `${stats?.totalStudyHours ?? 0}h`} icon={BookOpen} iconColor="#60A5FA" isLoading={isLoading} />
+        <StatCard label="Current Streak" value={isLoading ? null : `${stats?.currentStreak ?? 0}d`} icon={Flame} iconColor="#FB923C" isLoading={isLoading} />
+        <StatCard label="Mock Tests" value={isLoading ? null : String(stats?.totalMockTests ?? 0)} icon={Trophy} iconColor="#34D399" isLoading={isLoading} />
+        <StatCard label="Weak Topics" value={isLoading ? null : String(stats?.weakTopicsCount ?? 0)} icon={Target} iconColor="#F87171" isLoading={isLoading} />
       </div>
 
       {/* Streak Records */}
       <Card>
-        <CardContent className="p-4 sm:p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <Flame className="w-5 h-5 text-orange-500" />
-            <span className="font-semibold">Streak Records</span>
+        <CardContent className="p-5">
+          <div className="flex items-center gap-2 mb-5">
+            <Flame className="w-4 h-4 text-orange-400" />
+            <span className="font-semibold text-sm tracking-wider uppercase text-xs">Consistency</span>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="text-center p-4 rounded-xl bg-orange-50 dark:bg-orange-950/20 border border-orange-100 dark:border-orange-900">
-              <div className="text-3xl sm:text-4xl font-bold text-orange-500">{isLoading ? "—" : (stats?.currentStreak ?? 0)}</div>
+          <div className="grid grid-cols-2 gap-4">
+            <div
+              className="text-center p-4 rounded-xl"
+              style={{ backgroundColor: "rgba(251,146,60,0.06)", border: "1px solid rgba(251,146,60,0.15)" }}
+            >
+              <div
+                className="text-4xl font-mono font-bold"
+                style={{ color: "#FB923C", textShadow: "0 0 20px rgba(251,146,60,0.4)" }}
+              >
+                {isLoading ? "—" : (stats?.currentStreak ?? 0)}
+              </div>
               <div className="text-xs text-muted-foreground mt-1">Current Streak</div>
-              <div className="text-xs text-orange-600 dark:text-orange-400 font-medium mt-0.5">🔥 days in a row</div>
+              <div className="text-xs font-medium mt-0.5" style={{ color: "rgba(251,146,60,0.7)" }}>🔥 days in a row</div>
             </div>
-            <div className="text-center p-4 rounded-xl bg-yellow-50 dark:bg-yellow-950/20 border border-yellow-100 dark:border-yellow-900">
-              <div className="text-3xl sm:text-4xl font-bold text-yellow-600">{isLoading ? "—" : (stats?.longestStreak ?? 0)}</div>
+            <div
+              className="text-center p-4 rounded-xl"
+              style={{ backgroundColor: "rgba(253,224,71,0.05)", border: "1px solid rgba(253,224,71,0.12)" }}
+            >
+              <div className="text-4xl font-mono font-bold text-white">
+                {isLoading ? "—" : (stats?.longestStreak ?? 0)}
+              </div>
               <div className="text-xs text-muted-foreground mt-1">Longest Streak</div>
-              <div className="text-xs text-yellow-600 font-medium mt-0.5">🏆 all-time record</div>
+              <div className="text-xs font-medium mt-0.5" style={{ color: "rgba(253,224,71,0.6)" }}>🏆 all-time record</div>
             </div>
           </div>
         </CardContent>
@@ -177,27 +216,43 @@ export default function Dashboard() {
 
       {/* Achievements */}
       <Card>
-        <CardHeader className="pb-3 pt-4 px-4 sm:px-5">
+        <CardHeader className="pb-3 pt-5 px-5">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Star className="w-5 h-5 text-yellow-500" />
-              Achievements
+            <CardTitle className="text-sm tracking-wider uppercase flex items-center gap-2">
+              <span className="text-violet-400">◆</span>
+              Badges
             </CardTitle>
             <span className="text-xs text-muted-foreground">{earnedBadges.length} / {stats?.badges.length ?? 0} earned</span>
           </div>
         </CardHeader>
-        <CardContent className="px-4 sm:px-5 pb-4">
+        <CardContent className="px-5 pb-5">
           {isLoading ? (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[1,2,3,4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
+              {[1,2,3,4].map(i => <Skeleton key={i} className="h-24 rounded-xl" />)}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[...earnedBadges, ...unearnedBadges].map((badge) => (
-                <div key={badge.id} className={`flex flex-col items-center gap-1 p-3 rounded-xl border text-center transition-all ${badge.earned ? "bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-800" : "bg-muted/20 border-border opacity-40 grayscale"}`}>
+                <div
+                  key={badge.id}
+                  className="flex flex-col items-center gap-2 p-3 rounded-xl border text-center transition-all"
+                  style={badge.earned
+                    ? {
+                        borderColor: "rgba(167,139,250,0.3)",
+                        backgroundColor: "rgba(124,58,237,0.06)",
+                        boxShadow: "inset 0 0 20px rgba(124,58,237,0.08)",
+                      }
+                    : {
+                        borderColor: "rgba(255,255,255,0.04)",
+                        backgroundColor: "transparent",
+                        opacity: 0.3,
+                        filter: "grayscale(1)",
+                      }
+                  }
+                >
                   <span className="text-2xl">{badge.emoji}</span>
                   <span className="text-xs font-semibold leading-tight">{badge.label}</span>
-                  <span className="text-xs text-muted-foreground leading-tight">{badge.description}</span>
+                  <span className="text-[10px] text-muted-foreground leading-tight">{badge.description}</span>
                 </div>
               ))}
             </div>
@@ -205,7 +260,7 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Goal dialog */}
+      {/* Goal Dialog */}
       <Dialog open={goalOpen} onOpenChange={setGoalOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>Set Daily Study Goal</DialogTitle></DialogHeader>
